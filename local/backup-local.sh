@@ -4,7 +4,7 @@
 # SETTINGS
 # ======================================
 
-# Basis Ordner für alle Backups
+# Basis Ordner für Backup Daten
 BACKUP_DIR="./backup-data"
 
 # Unterordner
@@ -12,10 +12,11 @@ BACKUP_DAILY="$BACKUP_DIR/daily"
 BACKUP_EXPORT="$BACKUP_DIR/export"
 BACKUP_LOGS="$BACKUP_DIR/logs"
 
-# Quellen
+# zu sichernde Verzeichnisse // Quellen 
 SOURCE_DIRS=(
-    "/srv"
+    "/etc"
     "/home"
+    "/data"
 )
 
 # Datum
@@ -35,7 +36,7 @@ LOGFILE="$BACKUP_LOGS/backup_local-agent.log"
 echo "===== Daily Backup gestartet: $(date) =====" | tee -a "$LOGFILE"
 
 # ======================================
-# Ordner anlegen
+# 0. Ordner anlegen und Logging
 # ======================================
 
 mkdir -p "$TEMP_DIR"
@@ -47,7 +48,7 @@ echo "Export-Archiv: $EXPORT_ARCHIVE" | tee -a "$LOGFILE"
 echo "Log Ordner: $BACKUP_LOGS" | tee -a "$LOGFILE"
 
 # ======================================
-# 1. rsync der Daten in temp/
+# 1. rsync der Daten in temp Ordner 
 # ======================================
 
 for SRC in "${SOURCE_DIRS[@]}"; do
@@ -58,10 +59,9 @@ for SRC in "${SOURCE_DIRS[@]}"; do
     rsync -avh --delete "$SRC/" "$DEST/" 2>&1 | tee -a "$LOGFILE"
 done
 
-# ======================================
-# 2. Einzelarchive + Hashes in daily/
-#    (mit RELATIVEN Pfaden!)
-# ======================================
+# ================================================
+# 2. Einzelarchive + Hash-Werte für diese erzeugen.
+# ================================================
 
 for SRC in "${SOURCE_DIRS[@]}"; do
     BASENAME=$(basename "$SRC")
@@ -86,19 +86,19 @@ for SRC in "${SOURCE_DIRS[@]}"; do
 done
 
 # ======================================
-# 3. Temp entfernen
+# 3. Temp-Ordner entfernen
 # ======================================
 
 rm -rf "$TEMP_DIR"
 
-# ======================================
-# 4. EIN großes Tagesarchiv für Export erzeugen
-# ======================================
+# =======================================================
+# 4. Ein Tagesarchiv erzeugen aus den gesicherten Ordnern
+# =======================================================
 
 echo "Erstelle Export-Tagesarchiv: $EXPORT_ARCHIVE" | tee -a "$LOGFILE"
 tar -czf "$EXPORT_ARCHIVE" -C "$BACKUP_DAILY" "$DATE"
 
-echo "Erstelle Hash für Exportarchiv (RELATIV): $EXPORT_HASH" | tee -a "$LOGFILE"
+echo "Erstelle Hash für Exportarchiv: $EXPORT_HASH" | tee -a "$LOGFILE"
 (
     cd "$BACKUP_EXPORT"
     sha256sum "${DATE}.tar.gz" > "${DATE}.tar.gz.sha256"

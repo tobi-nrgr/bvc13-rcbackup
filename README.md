@@ -1,4 +1,11 @@
-# simple rsync Backup-Skript für 2 Linux-Hosts 
+# simples rsync Backup-Skript für 2 Linux-Hosts 
+
+## Disclaimer:
+
+Auch wenn es sicher um ein Schulprojekt handelt, habe ich (T.Nerger) mich entschlossen, dass ganze in mein Github-Repository aufzunehmen, daher finden sich auch Bezeichnungen aus der privaten Infrastruktur in den Skripten wieder, auch die Bezeichnung `bvc13`lässt sich daher ableiten. [Für eine aktuelle Version bitte bei Githhub gucken.](https://github.com/tobi-nrgr/bvc13-rcbackup).
+
+Das Skript sowie die Theoretischen Grundlagen wurden in der Gruppenarbeit im Lernfeld 11b von den Schülern: Benjamin Lentz, Laurin Tiefenberg und Tobias Nerger erarbeitet.
+
 
 ## bvc13-rcbackup
 Dieses Projekt zeigt eine einfache, aber zuverlässige Backup-Architektur auf Basis von zwei Bash-Skirpten, `rsync`, `SSH-Keys` und `Tar`-Archiven.
@@ -51,7 +58,7 @@ Nach dem das Skript herunter geladen wurde kann der Speicherort und IP des Quell
 
 ### 3. cron-jobs einrichten
 
-3. Zeiten für File Server und backup-Server sowie PfaD anpassen je nach System.
+Zeiten für File Server und backup-Server sowie Pfad anpassen je nach System.
 
 **Cron Datei erstellen**
 ```bash
@@ -69,7 +76,7 @@ sudo nano /etc/cron.d/backup-XYZ
 #  * * * * * user  command
 #
 
-# Tägliches Backup des Fileservers um 03:00 Uhr
+# daily Backup um 03:00 Uhr
 0 3 * * * tobi /bin/bash /bvc13/bvc13-rcbackup/XYZ/backup-XYZ.sh
 ````
 
@@ -89,3 +96,5 @@ Dieses Projekt dient Grundlage für Backup-Konzepte unter Linux.
 
 Die Nutzung erfolgt auf eigene Gefahr.
 Backups sollten regelmäßig auf Wiederherstellbarkeit getestet werden. Dies ist hier aktuell noch nicht der Fall.
+
+Der Quellcode wird in der GPLv2 Lizenz veröffentlicht.
